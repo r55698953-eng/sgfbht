@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>30 Day Money Sprint</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --accent-color: #FF3B30; /* Red for pressure */
+            --secondary-bg: #1C1C1E;
+            --secondary-text: #8E8E93;
+            --success-color: #30D158;
+            --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            font-size: 16px;
+            line-height: 1.5;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .label {
+            font-size: 13px;
+            color: var(--secondary-text);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .big-number {
+            font-size: 32px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .quote {
+            font-style: italic;
+            color: var(--secondary-text);
+            margin-bottom: 24px;
+            border-left: 2px solid var(--accent-color);
+            padding-left: 12px;
+            font-size: 14px;
+        }
+
+        /* Layout */
+        .screen {
+            padding: 24px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: opacity 0.2s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .spacer {
+            flex-grow: 1;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        /* Components */
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            background: var(--secondary-bg);
+            border: 1px solid #333;
+            color: var(--text-color);
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 18px;
+            outline: none;
+            transition: border-color 0.2s;
+            appearance: none;
+        }
+
+        input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 14px;
+            border: none;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            margin-bottom: 12px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-bg);
+            color: white;
+        }
+
+        .btn-ghost {
+            background-color: transparent;
+            color: var(--secondary-text);
+            font-size: 14px;
+        }
+
+        /* History List */
+        .history-list {
+            margin-top: 20px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #222;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-icon {
+            margin-right: 10px;
+        }
+
+        /* Emergency Mode Specifics */
+        .timer-display {
+            font-size: 64px;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+            margin: 40px 0;
+            color: var(--accent-color);
+        }
+
+        .micro-action-card {
+            background: var(--secondary-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-color);
+            margin: 20px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        .animate-pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <!-- Screen 1: Monthly Goal Setup -->
+        <div id="screen-setup-goal" class="screen hidden">
+            <div class="spacer"></div>
+            <h1>Цель на март</h1>
+            <p class="label" style="margin-bottom: 20px;">Определи финансовую цель</p>
+            
+            <div class="input-group">
+                <label class="label">Моя цель (₽)</label>
+                <input type="number" id="setup-goal-input" placeholder="Например: 100000">
+            </div>
+
+            <p class="label" style="color: var(--accent-color);">⚠️ Эту цель нельзя изменить</p>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="app.saveGoal()">Сохранить цель</button>
+        </div>
+
+        <!-- Screen 2: Daily Minimum Setup -->
+        <div id="screen-setup-daily" class="screen hidden">
+            <div class="spacer"></div>
+            <h1>Минимум дня</h1>
+            <p class="label" style="margin-bottom: 20px;">Правило железной дисциплины</p>
+
+            <div class="input-group">
+                <label class="label">Что я обязан сделать сегодня?</label>
+                <input type="text" id="setup-daily-input" placeholder="Например: 10 холодных звонков">
+            </div>
+
+            <p class="label">Если это сделано — день засчитан</p>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" onclick="app.saveDailyMin()">Начать спринт</button>
+        </div>
+
+        <!-- Screen 3: Main Dashboard -->
+        <div id="screen-main" class="screen hidden">
+            <div class="header-row" style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px;">
+                <div>
+                    <span class="label">Спринт</span>
+                    <h1 id="day-counter">День 1 / 31</h1>
+                </div>
+                <div style="text-align: right;">
+                    <span class="label">Серия</span>
+                    <span id="streak-counter" style="font-weight: bold; color: var(--success-color);">0</span>
+                </div>
+            </div>
+
+            <div class="quote" id="daily-quote">
+                «Сегодня не про успех. Сегодня про шаг.»
+            </div>
+
+            <div class="section">
+                <span class="label">Прогресс цели</span>
+                <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                    <span class="big-number" id="total-income">0 ₽</span>
+                    <span class="label" id="goal-display">из 0 ₽</span>
+                </div>
+                <div style="width: 100%; height: 4px; background: #333; margin-top: 8px; border-radius: 2px;">
+                    <div id="progress-bar" style="width: 0%; height: 100%; background: var(--success-color); border-radius: 2px;"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <span class="label">Доход за сегодня</span>
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="today-income-input" placeholder="0">
+                    <button class="btn btn-secondary" style="width: auto; margin-bottom: 0;" onclick="app.addIncome()">OK</button>
+                </div>
+            </div>
+
+            <div class="spacer"></div>
+
+            <div id="main-actions">
+                <button id="btn-complete-day" class="btn btn-primary" onclick="app.completeDay()">День засчитан</button>
+                <button class="btn btn-secondary" onclick="app.startEmergency()">Мне лень / я застрял</button>
+            </div>
+
+            <div class="history-list" id="history-list">
+                <!-- History items injected here -->
+            </div>
+        </div>
+
+        <!-- Screen 4: Emergency Mode -->
+        <div id="screen-emergency" class="screen hidden">
+            <!-- Phase 1: Confrontation -->
+            <div id="emergency-phase-1">
+                <div class="spacer"></div>
+                <h1 style="font-size: 32px; line-height: 1.2;">Тебе не лень.<br>Ты боишься, что не получится.</h1>
+                <div class="spacer"></div>
+                <button class="btn btn-primary" onclick="app.emergencyPhase2()">И что?</button>
+                <button class="btn btn-ghost" onclick="app.showScreen('screen-main')">Отмена</button>
+            </div>
+
+            <!-- Phase 2: Action & Timer -->
+            <div id="emergency-phase-2" class="hidden">
+                <div class="spacer"></div>
+                <p class="label">Твоя задача прямо сейчас:</p>
+                <div class="micro-action-card" id="micro-action-text">
+                    Написать 1 сообщение
+                </div>
+                
+                <div class="timer-display" id="timer">05:00</div>
+                
+                <p class="quote" style="text-align: center; border: none;">«Тебе не нужно хотеть. Тебе нужно начать.»</p>
+                <div class="spacer"></div>
+                <button id="btn-emergency-done" class="btn btn-secondary" disabled onclick="app.completeDayFromEmergency()">Засчитать день</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Application Logic ---
+        const app = {
+            state: {
+                goal: null,
+                dailyMin: null,
+                startDate: null,
+                history: [], // { day: 1, income: 0, completed: boolean, date: 'YYYY-MM-DD' }
+                lastActiveDate: null
+            },
+            
+            quotes: [
+                "«Сегодня не про успех. Сегодня про шаг.»",
+                "«Сомнение — это роскошь. Действие — необходимость.»",
+                "«Деньги приходят к тем, кто действует без уверенности.»"
+            ],
+
+            microActions: [
+                "Написать 1 сообщение",
+                "Открыть 1 диалог с клиентом",
+                "Изменить 1 строку оффера"
+            ],
+
+            init: function() {
+                // Load state
+                const saved = localStorage.getItem('sprint_state');
+                if (saved) {
+                    this.state = JSON.parse(saved);
+                }
+
+                // Telegram init
+                if (window.Telegram && window.Telegram.WebApp) {
+                    window.Telegram.WebApp.ready();
+                    window.Telegram.WebApp.expand();
+                    // Force dark theme colors if possible, though we override with CSS
+                    window.Telegram.WebApp.setHeaderColor('#000000');
+                    window.Telegram.WebApp.setBackgroundColor('#000000');
+                }
+
+                this.route();
+            },
+
+            saveState: function() {
+                localStorage.setItem('sprint_state', JSON.stringify(this.state));
+            },
+
+            route: function() {
+                if (!this.state.goal) {
+                    this.showScreen('screen-setup-goal');
+                } else if (!this.state.dailyMin) {
+                    this.showScreen('screen-setup-daily');
+                } else {
+                    this.checkDayLogic();
+                    this.showScreen('screen-main');
+                    this.renderMain();
+                }
+            },
+
+            showScreen: function(id) {
+                document.querySelectorAll('.screen').forEach(el => el.classList.add('hidden'));
+                document.getElementById(id).classList.remove('hidden');
+            },
+
+            // --- Setup Functions ---
+
+            saveGoal: function() {
+                const val = document.getElementById('setup-goal-input').value;
+                if (!val || val <= 0) return alert('Введите корректную цель');
+                this.state.goal = parseInt(val);
+                this.saveState();
+                this.route();
+            },
+
+            saveDailyMin: function() {
+                const val = document.getElementById('setup-daily-input').value;
+                if (!val) return alert('Введите действие');
+                this.state.dailyMin = val;
+                this.state.startDate = new Date().toISOString();
+                this.saveState();
+                this.route();
+            },
+
+            // --- Core Logic ---
+
+            getCurrentDay: function() {
+                if (!this.state.startDate) return 1;
+                const start = new Date(this.state.startDate).setHours(0,0,0,0);
+                const now = new Date().setHours(0,0,0,0);
+                const diff = now - start;
+                return Math.floor(diff / (1000 * 60 * 60 * 24)) + 1;
+            },
+
+            getTodayStr: function() {
+                return new Date().toISOString().split('T')[0];
+            },
+
+            checkDayLogic: function() {
+                // Ensure history entry exists for today
+                const currentDayNum = this.getCurrentDay();
+                const todayStr = this.getTodayStr();
+                
+                let todayEntry = this.state.history.find(h => h.date === todayStr);
+                if (!todayEntry) {
+                    // It's a new day or first day
+                    // Check if we missed previous days? (Simplified: just add today)
+                    todayEntry = {
+                        day: currentDayNum,
+                        income: 0,
+                        completed: false,
+                        date: todayStr
+                    };
+                    this.state.history.push(todayEntry);
+                    this.saveState();
+                }
+            },
+
+            renderMain: function() {
+                const currentDay = this.getCurrentDay();
+                const todayStr = this.getTodayStr();
+                const todayEntry = this.state.history.find(h => h.date === todayStr) || { income: 0, completed: false };
+
+                // Counters
+                document.getElementById('day-counter').innerText = `День ${currentDay} / 31`;
+                
+                // Streak
+                let streak = 0;
+                // Calculate streak backwards from yesterday
+                // (Simplified logic: count consecutive completed days in history)
+                // For this MVP, let's just count total completed for simplicity or strict streak
+                // Strict streak:
+                let tempStreak = 0;
+                const sortedHistory = [...this.state.history].sort((a,b) => new Date(b.date) - new Date(a.date));
+                // Skip today if not done yet
+                for (let entry of sortedHistory) {
+                    if (entry.date === todayStr && !entry.completed) continue;
+                    if (entry.completed) tempStreak++;
+                    else break; 
+                }
+                document.getElementById('streak-counter').innerText = tempStreak;
+
+                // Quote (Rotate by day number)
+                document.getElementById('daily-quote').innerText = this.quotes[(currentDay - 1) % this.quotes.length];
+
+                // Financials
+                const totalIncome = this.state.history.reduce((sum, item) => sum + (item.income || 0), 0);
+                document.getElementById('total-income').innerText = totalIncome.toLocaleString('ru-RU') + ' ₽';
+                document.getElementById('goal-display').innerText = 'из ' + this.state.goal.toLocaleString('ru-RU') + ' ₽';
+                
+                const progress = Math.min((totalIncome / this.state.goal) * 100, 100);
+                document.getElementById('progress-bar').style.width = progress + '%';
+
+                // Today's Input
+                document.getElementById('today-income-input').value = todayEntry.income || '';
+
+                // Button State
+                const btnComplete = document.getElementById('btn-complete-day');
+                if (todayEntry.completed) {
+                    btnComplete.innerText = "✅ День засчитан";
+                    btnComplete.disabled = true;
+                    btnComplete.classList.remove('btn-primary');
+                    btnComplete.classList.add('btn-secondary');
+                    btnComplete.style.color = 'var(--success-color)';
+                } else {
+                    btnComplete.innerText = "День засчитан";
+                    btnComplete.disabled = false;
+                    btnComplete.classList.add('btn-primary');
+                    btnComplete.classList.remove('btn-secondary');
+                    btnComplete.style.color = 'white';
+                }
+
+                // Render History
+                const list = document.getElementById('history-list');
+                list.innerHTML = '';
+                // Show last 5 days reversed
+                const recentHistory = [...this.state.history].reverse();
+                
+                recentHistory.forEach(h => {
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+                    const status = h.completed ? '<span style="color:var(--success-color)">✅</span>' : '<span style="color:var(--secondary-text)">❌</span>';
+                    const income = (h.income || 0).toLocaleString('ru-RU');
+                    div.innerHTML = `
+                        <div>
+                            <span class="label" style="display:inline; margin-right:8px;">День ${h.day}</span>
+                            ${status}
+                        </div>
+                        <div style="font-family: monospace; font-size: 14px;">${income} ₽</div>
+                    `;
+                    list.appendChild(div);
+                });
+            },
+
+            addIncome: function() {
+                const val = parseFloat(document.getElementById('today-income-input').value);
+                if (isNaN(val)) return;
+                
+                const todayStr = this.getTodayStr();
+                const entry = this.state.history.find(h => h.date === todayStr);
+                if (entry) {
+                    entry.income = val;
+                    this.saveState();
+                    this.renderMain();
+                    // Visual feedback
+                    const btn = document.querySelector('#today-income-input + button');
+                    const originalText = btn.innerText;
+                    btn.innerText = '✓';
+                    setTimeout(() => btn.innerText = originalText, 1000);
+                }
+            },
+
+            completeDay: function() {
+                const todayStr = this.getTodayStr();
+                const entry = this.state.history.find(h => h.date === todayStr);
+                if (entry) {
+                    entry.completed = true;
+                    this.saveState();
+                    this.renderMain();
+                    // Haptic feedback if available
+                    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+                        window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+                    }
+                }
+            },
+
+            // --- Emergency Mode ---
+
+            startEmergency: function() {
+                this.showScreen('screen-emergency');
+                document.getElementById('emergency-phase-1').classList.remove('hidden');
+                document.getElementById('emergency-phase-2').classList.add('hidden');
+            },
+
+            emergencyPhase2: function() {
+                document.getElementById('emergency-phase-1').classList.add('hidden');
+                document.getElementById('emergency-phase-2').classList.remove('hidden');
+                
+                // Random action
+                const action = this.microActions[Math.floor(Math.random() * this.microActions.length)];
+                document.getElementById('micro-action-text').innerText = action;
+
+                // Start timer
+                let timeLeft = 5 * 60; // 5 minutes
+                const timerEl = document.getElementById('timer');
+                const btnDone = document.getElementById('btn-emergency-done');
+                
+                btnDone.disabled = true;
+                btnDone.classList.add('btn-secondary');
+                btnDone.classList.remove('btn-primary');
+                btnDone.innerText = "Таймер запущен...";
+
+                const interval = setInterval(() => {
+                    timeLeft--;
+                    const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+                    const s = (timeLeft % 60).toString().padStart(2, '0');
+                    timerEl.innerText = `${m}:${s}`;
+
+                    if (timeLeft <= 0) {
+                        clearInterval(interval);
+                        btnDone.disabled = false;
+                        btnDone.classList.remove('btn-secondary');
+                        btnDone.classList.add('btn-primary');
+                        btnDone.innerText = "Засчитать день";
+                        timerEl.innerText = "00:00";
+                        // Haptic
+                        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+                            window.Telegram.WebApp.HapticFeedback.notificationOccurred('warning');
+                        }
+                    }
+                }, 1000);
+            },
+
+            completeDayFromEmergency: function() {
+                this.completeDay();
+                this.showScreen('screen-main');
+            }
+        };
+
+        // Start App
+        window.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+
+    </script>
+</body>
+</html>
